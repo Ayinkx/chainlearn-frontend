@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@/store/auth-store";
 import { validateDisplayName } from "@/lib/utils/validation";
 import { updateProfile } from "@/lib/api/auth";
+import { SUPPORTED_LANGUAGES } from "@/lib/constants/languages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -51,13 +52,6 @@ const stepAnnouncements = [
   },
 ];
 
-const languages = [
-  { value: "en", label: "English" },
-  { value: "es", label: "Spanish" },
-  { value: "fr", label: "French" },
-  { value: "pt", label: "Portuguese" },
-];
-
 /**
  * OnboardingPage provides a multi-step setup flow for new users.
  * Collects display name, learning background, goals, and preferred pace
@@ -71,7 +65,7 @@ export default function OnboardingPage() {
   const [displayName, setDisplayName] = useState("");
   const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
   const [pace, setPace] = useState<"slow" | "moderate" | "fast">("moderate");
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState<string>(SUPPORTED_LANGUAGES[0]);
   const [saving, setSaving] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const isFirstRender = useRef(true);
@@ -250,19 +244,19 @@ export default function OnboardingPage() {
       <div className="space-y-2">
         <p className="text-sm font-medium">Language</p>
         <div className="flex flex-wrap gap-2">
-          {languages.map((item) => (
+          {SUPPORTED_LANGUAGES.map((item) => (
             <button
-              key={item.value}
+              key={item}
               type="button"
-              aria-pressed={language === item.value}
-              onClick={() => setLanguage(item.value)}
+              aria-pressed={language === item}
+              onClick={() => setLanguage(item)}
               className={`rounded-lg border px-3 py-2 text-sm ${
-                language === item.value
+                language === item
                   ? "border-primary-500 bg-primary-50 text-primary-700"
                   : "border-gray-200 hover:border-gray-300"
               }`}
             >
-              {item.label}
+              {item}
             </button>
           ))}
         </div>
@@ -301,7 +295,7 @@ export default function OnboardingPage() {
         </div>
         <div>
           <dt className="font-medium">Language</dt>
-          <dd>{languages.find((item) => item.value === language)?.label}</dd>
+          <dd>{language}</dd>
         </div>
       </dl>
       <div className="flex gap-3">

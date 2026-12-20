@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/hooks/use-auth";
 import { useSessions } from "@/lib/hooks/use-sessions";
 import { useToastContext } from "@/components/shared/toast";
 import { getProfile, updateProfile } from "@/lib/api/auth";
+import { SUPPORTED_LANGUAGES } from "@/lib/constants/languages";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,19 +42,6 @@ const PACE_OPTIONS = [
   { value: "fast", label: "Fast — intensive learning" },
 ] as const;
 
-const LANGUAGES = [
-  "English",
-  "Spanish",
-  "French",
-  "Portuguese",
-  "German",
-  "Japanese",
-  "Chinese",
-  "Korean",
-  "Arabic",
-  "Hindi",
-] as const;
-
 export default function SettingsPage() {
   const { jwt, isAuthenticated, walletAddress } = useAuth();
   const { addToast } = useToastContext();
@@ -71,7 +59,7 @@ export default function SettingsPage() {
   const [background, setBackground] = useState("");
   const [learningGoals, setLearningGoals] = useState("");
   const [pace, setPace] = useState<"slow" | "moderate" | "fast">("moderate");
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useState<string>(SUPPORTED_LANGUAGES[0]);
 
   useEffect(() => {
     if (!isAuthenticated || !jwt) {
@@ -86,7 +74,7 @@ export default function SettingsPage() {
         setBackground(profile.background ?? "");
         setLearningGoals((profile.learningGoals ?? []).join(", "));
         setPace(profile.preferredPace ?? "moderate");
-        setLanguage(profile.language ?? "English");
+        setLanguage(profile.language ?? SUPPORTED_LANGUAGES[0]);
       })
       .catch(() => {
         addToast("Failed to load profile", "error");
@@ -251,7 +239,7 @@ export default function SettingsPage() {
                 <SelectValue placeholder="Select language" />
               </SelectTrigger>
               <SelectContent>
-                {LANGUAGES.map((lang) => (
+                {SUPPORTED_LANGUAGES.map((lang) => (
                   <SelectItem key={lang} value={lang}>
                     {lang}
                   </SelectItem>
